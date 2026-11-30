@@ -1,0 +1,157 @@
+﻿<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NovaBank • Internet Banking</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="topbar">
+        <div class="brand">
+            <span class="logo-badge">NB</span>
+            <h1>NovaBank <span>Digital</span></h1>
+        </div>
+        <div id="user-header" class="user-header hidden">
+            <span id="welcome-text"></span>
+            <button id="btn-logout" class="btn-outline">Sair</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- ECRÃ DE AUTENTICAÇÃO -->
+        <section id="auth-section" class="auth-wrapper">
+            <div class="card auth-card">
+                <div class="tabs">
+                    <button id="tab-login" class="tab active">Entrar</button>
+                    <button id="tab-register" class="tab">Abrir Conta</button>
+                </div>
+
+                <!-- Formulário de Login -->
+                <form id="form-login" class="form-stack">
+                    <h2>Aceder à sua conta</h2>
+                    <label>E-mail
+                        <input type="email" id="login-email" placeholder="cliente@email.com" required>
+                    </label>
+                    <label>Palavra-passe
+                        <input type="password" id="login-senha" placeholder="••••••" required>
+                    </label>
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </form>
+
+                <!-- Formulário de Registo -->
+                <form id="form-register" class="form-stack hidden">
+                    <h2>Criar perfil de cliente</h2>
+                    <label>Nome Completo
+                        <input type="text" id="reg-nome" placeholder="Ex: João Silva" required>
+                    </label>
+                    <label>CPF
+                        <input type="text" id="reg-cpf" placeholder="000.000.000-00" required>
+                    </label>
+                    <label>E-mail
+                        <input type="email" id="reg-email" placeholder="cliente@email.com" required>
+                    </label>
+                    <label>Palavra-passe (mín. 6 caracteres)
+                        <input type="password" id="reg-senha" minlength="6" placeholder="••••••" required>
+                    </label>
+                    <button type="submit" class="btn-primary">Registar Cliente</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- PAINEL BANCÁRIO (DASHBOARD) -->
+        <section id="dashboard-section" class="dashboard hidden">
+            <!-- Barra de Seleção e Criação de Contas -->
+            <div class="grid-top">
+                <div class="card">
+                    <h3>As Minhas Contas</h3>
+                    <div id="lista-contas" class="accounts-list"></div>
+                </div>
+
+                <div class="card">
+                    <h3>Nova Conta Bancária</h3>
+                    <form id="form-nova-conta" class="form-stack">
+                        <label>Tipo de Conta
+                            <select id="nova-conta-tipo">
+                                <option value="Corrente">Conta Corrente (Taxa saque: R$ 2,50)</option>
+                                <option value="Poupanca">Conta Poupança (Isenta de taxa)</option>
+                                <option value="Empresarial">Conta Empresarial (Taxa saque: R$ 5,00)</option>
+                            </select>
+                        </label>
+                        <label>Depósito Inicial (R$)
+                            <input type="number" id="nova-conta-deposito" step="0.01" min="0" value="0.00">
+                        </label>
+                        <button type="submit" class="btn-primary">Criar Conta</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Operações Financeiras da Conta Selecionada -->
+            <div id="painel-operacoes" class="hidden">
+                <div class="account-banner">
+                    <div>
+                        <span class="badge" id="conta-ativa-tipo">Corrente</span>
+                        <h2 id="conta-ativa-numero">Conta 00000-0</h2>
+                        <small id="conta-ativa-taxa"></small>
+                    </div>
+                    <div class="saldo-box">
+                        <span>Saldo Disponível</span>
+                        <strong id="conta-ativa-saldo">R$ 0,00</strong>
+                    </div>
+                </div>
+
+                <div class="grid-ops">
+                    <!-- Depósito -->
+                    <div class="card">
+                        <h4>Depositar</h4>
+                        <form id="form-deposito" class="form-stack">
+                            <input type="number" id="valor-deposito" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <button type="submit" class="btn-success">Confirmar Depósito</button>
+                        </form>
+                    </div>
+
+                    <!-- Levantamento / Saque -->
+                    <div class="card">
+                        <h4>Sacar</h4>
+                        <form id="form-saque" class="form-stack">
+                            <input type="number" id="valor-saque" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <button type="submit" class="btn-warning">Confirmar Saque</button>
+                        </form>
+                    </div>
+
+                    <!-- Transferência -->
+                    <div class="card">
+                        <h4>Transferir</h4>
+                        <form id="form-transferencia" class="form-stack">
+                            <input type="text" id="destino-numero" placeholder="Nº Conta Destino (ex: 12345-6)" required>
+                            <input type="number" id="valor-transferencia" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <button type="submit" class="btn-primary">Enviar Transferência</button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- Extrato -->
+                <div class="card extrato-card">
+                    <div class="extrato-header">
+                        <h3>Extrato de Movimentações</h3>
+                        <button id="btn-atualizar-extrato" class="btn-outline">Atualizar</button>
+                    </div>
+                    <table class="extrato-table">
+                        <thead>
+                            <tr>
+                                <th>Data / Hora</th>
+                                <th>Operação</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabela-extrato"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toast" class="toast hidden"></div>
+    <script src="app.js"></script>
+</body>
+</html>
