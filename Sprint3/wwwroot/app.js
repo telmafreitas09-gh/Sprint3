@@ -45,7 +45,7 @@ document.getElementById("tab-register").addEventListener("click", () => {
     document.getElementById("form-login").classList.add("hidden");
 });
 
-// Registar Cliente
+// Registar Cliente (POST)
 document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -66,7 +66,7 @@ document.getElementById("form-register").addEventListener("submit", async (e) =>
     }
 });
 
-// Login
+// Login (POST)
 document.getElementById("form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -96,9 +96,54 @@ function encerrarSessao() {
     document.getElementById("auth-section").classList.remove("hidden");
     document.getElementById("dashboard-section").classList.add("hidden");
     document.getElementById("user-header").classList.add("hidden");
+    document.getElementById("painel-perfil").classList.add("hidden");
 }
 
 document.getElementById("btn-logout").addEventListener("click", encerrarSessao);
+
+// Abrir / Fechar Painel de Perfil
+document.getElementById("btn-toggle-perfil").addEventListener("click", () => {
+    document.getElementById("perfil-nome").value = cliente.nome;
+    document.getElementById("perfil-email").value = cliente.email;
+    document.getElementById("painel-perfil").classList.toggle("hidden");
+});
+
+document.getElementById("btn-fechar-perfil").addEventListener("click", () => {
+    document.getElementById("painel-perfil").classList.add("hidden");
+});
+
+// Atualizar Dados do Cliente (PUT /api/Clientes)
+document.getElementById("form-atualizar-cliente").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+        const atualizado = await apiFetch("/Clientes", {
+            method: "PUT",
+            body: JSON.stringify({
+                nome: document.getElementById("perfil-nome").value,
+                email: document.getElementById("perfil-email").value
+            })
+        });
+        cliente = atualizado;
+        localStorage.setItem("nb_cliente", JSON.stringify(cliente));
+        document.getElementById("welcome-text").textContent = `Olá, ${cliente.nome}`;
+        document.getElementById("painel-perfil").classList.add("hidden");
+        mostrarAviso("Dados cadastrais atualizados com sucesso!");
+    } catch (err) {
+        mostrarAviso(err.message, "error");
+    }
+});
+
+// Excluir Cadastro do Cliente (DELETE /api/Clientes)
+document.getElementById("btn-excluir-cliente").addEventListener("click", async () => {
+    if (!confirm("Deseja realmente excluir seu cadastro? Todas as suas contas precisam estar com saldo zerado.")) return;
+    try {
+        await apiFetch("/Clientes", { method: "DELETE" });
+        mostrarAviso("Cadastro excluído com sucesso.");
+        encerrarSessao();
+    } catch (err) {
+        mostrarAviso(err.message, "error");
+    }
+});
 
 // Dashboard e Contas
 async function iniciarDashboard() {
@@ -109,6 +154,7 @@ async function iniciarDashboard() {
     await carregarContas();
 }
 
+// Listar Contas (GET /api/Contas/minhas)
 async function carregarContas() {
     try {
         contas = await apiFetch("/Contas/minhas");
@@ -157,11 +203,12 @@ async function selecionarConta(id) {
     document.getElementById("conta-ativa-numero").textContent = `Conta ${conta.numeroConta}`;
     document.getElementById("conta-ativa-taxa").textContent = `Taxa de saque: ${formatarMoeda(conta.taxaSaque)}`;
     document.getElementById("conta-ativa-saldo").textContent = formatarMoeda(conta.saldo);
+    document.getElementById("editar-conta-tipo").value = conta.tipoConta;
 
     await carregarExtrato();
 }
 
-// Criar Nova Conta
+// Criar Nova Conta (POST /api/Contas)
 document.getElementById("form-nova-conta").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -181,7 +228,39 @@ document.getElementById("form-nova-conta").addEventListener("submit", async (e) 
     }
 });
 
-// Depositar
+// Atualizar Tipo da Conta (PUT /api/Contas/{id})
+document.getElementById("form-editar-conta").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    if (!contaSelecionadaId) return;
+    try {
+        await apiFetch(`/Contas/${contaSelecionadaId}`, {
+            method: "PUT",
+            body: JSON.stringify({
+                tipoConta: document.getElementById("editar-conta-tipo").value
+            })
+        });
+        mostrarAviso("Tipo de conta atualizado com sucesso!");
+        await carregarContas();
+    } catch (err) {
+        mostrarAviso(err.message, "error");
+    }
+});
+
+// Encerrar Conta (DELETE /api/Contas/{id})
+document.getElementById("btn-encerrar-conta").addEventListener("click", async () => {
+    if (!contaSelecionadaId) return;
+    if (!confirm("Deseja realmente encerrar esta conta? (O saldo precisa estar zerado)")) return;
+    try {
+        await apiFetch(`/Contas/${contaSelecionadaId}`, { method: "DELETE" });
+        contaSelecionadaId = null;
+        mostrarAviso("Conta encerrada com sucesso!");
+        await carregarContas();
+    } catch (err) {
+        mostrarAviso(err.message, "error");
+    }
+});
+
+// Depositar (POST /api/Operacoes/depositar)
 document.getElementById("form-deposito").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -200,7 +279,7 @@ document.getElementById("form-deposito").addEventListener("submit", async (e) =>
     }
 });
 
-// Sacar
+// Sacar (POST /api/Operacoes/sacar)
 document.getElementById("form-saque").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -219,7 +298,7 @@ document.getElementById("form-saque").addEventListener("submit", async (e) => {
     }
 });
 
-// Transferir
+// Transferir (POST /api/Operacoes/transferir)
 document.getElementById("form-transferencia").addEventListener("submit", async (e) => {
     e.preventDefault();
     try {
@@ -240,7 +319,7 @@ document.getElementById("form-transferencia").addEventListener("submit", async (
     }
 });
 
-// Extrato
+// Extrato (GET /api/Operacoes/extrato/{contaId})
 async function carregarExtrato() {
     if (!contaSelecionadaId) return;
     try {
@@ -276,4 +355,4 @@ document.getElementById("btn-atualizar-extrato").addEventListener("click", carre
 // Inicialização automática caso já exista sessão
 if (token && cliente) {
     iniciarDashboard();
-} S
+}

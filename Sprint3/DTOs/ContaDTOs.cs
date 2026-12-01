@@ -9,6 +9,12 @@ namespace Sprint3.DTOs
         public decimal DepositoInicial { get; set; } = 0.00m;
     }
 
+    public class AtualizarContaRequest
+    {
+        [Required(ErrorMessage = "O tipo de conta é obrigatório (Corrente, Poupanca ou Empresarial).")]
+        public string TipoConta { get; set; } = string.Empty;
+    }
+
     public class ContaResponse
     {
         public int Id { get; set; }

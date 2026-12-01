@@ -4,7 +4,14 @@
 		<TargetFramework>net10.0</TargetFramework>
 		<Nullable>enable</Nullable>
 		<ImplicitUsings>enable</ImplicitUsings>
+		<UseAppHost>false</UseAppHost>
 	</PropertyGroup>
+
+	<ItemGroup>
+	  <None Include="wwwroot\app.js" />
+	  <None Include="wwwroot\index.html" />
+	  <None Include="wwwroot\style.css" />
+	</ItemGroup>
 
 	<ItemGroup>
 		<PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />

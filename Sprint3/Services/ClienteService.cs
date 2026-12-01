@@ -69,6 +69,43 @@ namespace Sprint3.Services
             };
         }
 
+        public async Task<ClienteResponse> AtualizarAsync(int clienteId, AtualizarClienteRequest request)
+        {
+            var cliente = await _clienteRepo.ObterPorIdAsync(clienteId);
+            if (cliente == null)
+                throw new KeyNotFoundException("Cliente não encontrado.");
+
+            var emailNormalizado = request.Email.Trim().ToLower();
+            var clienteComMesmoEmail = await _clienteRepo.ObterPorEmailAsync(emailNormalizado);
+            if (clienteComMesmoEmail != null && clienteComMesmoEmail.Id != clienteId)
+                throw new InvalidOperationException("Este e-mail já está em uso por outro cliente.");
+
+            cliente.Nome = request.Nome.Trim();
+            cliente.Email = emailNormalizado;
+
+            await _clienteRepo.AtualizarAsync(cliente);
+
+            return new ClienteResponse
+            {
+                Id = cliente.Id,
+                Nome = cliente.Nome,
+                Cpf = cliente.Cpf,
+                Email = cliente.Email
+            };
+        }
+
+        public async Task RemoverAsync(int clienteId)
+        {
+            var cliente = await _clienteRepo.ObterPorIdAsync(clienteId);
+            if (cliente == null)
+                throw new KeyNotFoundException("Cliente não encontrado.");
+
+            if (cliente.Contas != null && cliente.Contas.Any(c => c.Saldo != 0))
+                throw new InvalidOperationException("Não é possível excluir o cadastro enquanto houver contas com saldo diferente de zero.");
+
+            await _clienteRepo.RemoverAsync(clienteId);
+        }
+
         private static string GerarHashSenha(string senha)
         {
             var bytes = SHA256.HashData(Encoding.UTF8.GetBytes(senha));

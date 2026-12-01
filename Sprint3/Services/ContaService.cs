@@ -29,12 +29,7 @@ namespace Sprint3.Services
             if (!tiposValidos.Contains(request.TipoConta, StringComparer.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Tipo de conta inválido. Use: Corrente, Poupanca ou Empresarial.");
 
-            decimal taxa = request.TipoConta.ToLower() switch
-            {
-                "poupanca" => 0.00m,
-                "empresarial" => 5.00m,
-                _ => 2.50m
-            };
+            decimal taxa = ObterTaxaPorTipo(request.TipoConta);
 
             string numeroGerado;
             do
@@ -45,7 +40,7 @@ namespace Sprint3.Services
             var novaConta = new Conta
             {
                 NumeroConta = numeroGerado,
-                TipoConta = char.ToUpper(request.TipoConta[0]) + request.TipoConta[1..].ToLower(),
+                TipoConta = FormatarTipoConta(request.TipoConta),
                 Saldo = request.DepositoInicial > 0 ? request.DepositoInicial : 0.00m,
                 TaxaSaque = taxa,
                 ClienteId = cliente.Id
@@ -71,6 +66,55 @@ namespace Sprint3.Services
         {
             var contas = await _contaRepo.ObterPorClienteAsync(clienteId);
             return contas.Select(c => MapearResponse(c, c.Cliente?.Nome ?? string.Empty));
+        }
+
+        public async Task<ContaResponse> AtualizarContaAsync(int contaId, int clienteId, AtualizarContaRequest request)
+        {
+            var conta = await _contaRepo.ObterPorIdAsync(contaId);
+            if (conta == null)
+                throw new KeyNotFoundException("Conta não encontrada.");
+
+            if (conta.ClienteId != clienteId)
+                throw new UnauthorizedAccessException("Você não tem permissão para alterar esta conta.");
+
+            var tiposValidos = new[] { "Corrente", "Poupanca", "Empresarial" };
+            if (!tiposValidos.Contains(request.TipoConta, StringComparer.OrdinalIgnoreCase))
+                throw new InvalidOperationException("Tipo de conta inválido. Use: Corrente, Poupanca ou Empresarial.");
+
+            conta.TipoConta = FormatarTipoConta(request.TipoConta);
+            conta.TaxaSaque = ObterTaxaPorTipo(request.TipoConta);
+
+            await _contaRepo.AtualizarAsync(conta);
+
+            return MapearResponse(conta, conta.Cliente?.Nome ?? string.Empty);
+        }
+
+        public async Task RemoverContaAsync(int contaId, int clienteId)
+        {
+            var conta = await _contaRepo.ObterPorIdAsync(contaId);
+            if (conta == null)
+                throw new KeyNotFoundException("Conta não encontrada.");
+
+            if (conta.ClienteId != clienteId)
+                throw new UnauthorizedAccessException("Você não tem permissão para encerrar esta conta.");
+
+            if (conta.Saldo != 0)
+                throw new InvalidOperationException("Não é possível encerrar uma conta com saldo diferente de zero. Realize o saque ou transferência antes.");
+
+            await _contaRepo.RemoverAsync(contaId);
+        }
+
+        private static decimal ObterTaxaPorTipo(string tipoConta) => tipoConta.Trim().ToLower() switch
+        {
+            "poupanca" => 0.00m,
+            "empresarial" => 5.00m,
+            _ => 2.50m
+        };
+
+        private static string FormatarTipoConta(string tipoConta)
+        {
+            var limpo = tipoConta.Trim();
+            return char.ToUpper(limpo[0]) + limpo[1..].ToLower();
         }
 
         private static ContaResponse MapearResponse(Conta c, string titular) => new()

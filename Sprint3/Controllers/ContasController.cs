@@ -41,5 +41,49 @@ namespace Sprint3.Controllers
             var contas = await _contaService.ListarContasDoClienteAsync(ObterClienteIdToken());
             return Ok(contas);
         }
+
+        [HttpPut("{id:int}")]
+        public async Task<IActionResult> AtualizarConta(int id, [FromBody] AtualizarContaRequest request)
+        {
+            try
+            {
+                var atualizada = await _contaService.AtualizarContaAsync(id, ObterClienteIdToken(), request);
+                return Ok(atualizada);
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { erro = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { erro = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { erro = ex.Message });
+            }
+        }
+
+        [HttpDelete("{id:int}")]
+        public async Task<IActionResult> RemoverConta(int id)
+        {
+            try
+            {
+                await _contaService.RemoverContaAsync(id, ObterClienteIdToken());
+                return NoContent();
+            }
+            catch (KeyNotFoundException ex)
+            {
+                return NotFound(new { erro = ex.Message });
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                return StatusCode(StatusCodes.Status403Forbidden, new { erro = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new { erro = ex.Message });
+            }
+        }
     }
 }

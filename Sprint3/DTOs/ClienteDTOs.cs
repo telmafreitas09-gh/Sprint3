@@ -16,6 +16,17 @@ namespace Sprint3.DTOs
         [Required] public string Senha { get; set; } = string.Empty;
     }
 
+    public class AtualizarClienteRequest
+    {
+        [Required(ErrorMessage = "O nome é obrigatório.")]
+        [MaxLength(100)]
+        public string Nome { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "O e-mail é obrigatório.")]
+        [EmailAddress(ErrorMessage = "Formato de e-mail inválido.")]
+        public string Email { get; set; } = string.Empty;
+    }
+
     public class ClienteResponse
     {
         public int Id { get; set; }
@@ -23,6 +34,7 @@ namespace Sprint3.DTOs
         public string Cpf { get; set; } = string.Empty;
         public string Email { get; set; } = string.Empty;
     }
+
     public class AuthResponse
     {
         public string Token { get; set; } = string.Empty;

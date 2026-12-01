@@ -14,6 +14,7 @@
         </div>
         <div id="user-header" class="user-header hidden">
             <span id="welcome-text"></span>
+            <button id="btn-toggle-perfil" class="btn-outline">Meu Perfil</button>
             <button id="btn-logout" class="btn-outline">Sair</button>
         </div>
     </header>
@@ -30,10 +31,12 @@
                 <!-- Formulário de Login -->
                 <form id="form-login" class="form-stack">
                     <h2>Aceder à sua conta</h2>
-                    <label>E-mail
+                    <label>
+                        E-mail
                         <input type="email" id="login-email" placeholder="cliente@email.com" required>
                     </label>
-                    <label>Palavra-passe
+                    <label>
+                        Palavra-passe
                         <input type="password" id="login-senha" placeholder="••••••" required>
                     </label>
                     <button type="submit" class="btn-primary">Entrar</button>
@@ -42,16 +45,20 @@
                 <!-- Formulário de Registo -->
                 <form id="form-register" class="form-stack hidden">
                     <h2>Criar perfil de cliente</h2>
-                    <label>Nome Completo
+                    <label>
+                        Nome Completo
                         <input type="text" id="reg-nome" placeholder="Ex: João Silva" required>
                     </label>
-                    <label>CPF
+                    <label>
+                        CPF
                         <input type="text" id="reg-cpf" placeholder="000.000.000-00" required>
                     </label>
-                    <label>E-mail
+                    <label>
+                        E-mail
                         <input type="email" id="reg-email" placeholder="cliente@email.com" required>
                     </label>
-                    <label>Palavra-passe (mín. 6 caracteres)
+                    <label>
+                        Palavra-passe (mín. 6 caracteres)
                         <input type="password" id="reg-senha" minlength="6" placeholder="••••••" required>
                     </label>
                     <button type="submit" class="btn-primary">Registar Cliente</button>
@@ -61,6 +68,28 @@
 
         <!-- PAINEL BANCÁRIO (DASHBOARD) -->
         <section id="dashboard-section" class="dashboard hidden">
+            <!-- Painel de Perfil do Cliente (PUT e DELETE /api/Clientes) -->
+            <div id="painel-perfil" class="card hidden" style="margin-bottom: 1.5rem;">
+                <div class="extrato-header">
+                    <h3>Meus Dados Cadastrais</h3>
+                    <button type="button" id="btn-fechar-perfil" class="btn-outline">Fechar</button>
+                </div>
+                <form id="form-atualizar-cliente" class="form-stack">
+                    <label>
+                        Nome Completo
+                        <input type="text" id="perfil-nome" minlength="3" required>
+                    </label>
+                    <label>
+                        E-mail
+                        <input type="email" id="perfil-email" required>
+                    </label>
+                    <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                        <button type="submit" class="btn-primary">Salvar Alterações</button>
+                        <button type="button" id="btn-excluir-cliente" class="btn-warning">Excluir Meu Cadastro</button>
+                    </div>
+                </form>
+            </div>
+
             <!-- Barra de Seleção e Criação de Contas -->
             <div class="grid-top">
                 <div class="card">
@@ -71,14 +100,16 @@
                 <div class="card">
                     <h3>Nova Conta Bancária</h3>
                     <form id="form-nova-conta" class="form-stack">
-                        <label>Tipo de Conta
+                        <label>
+                            Tipo de Conta
                             <select id="nova-conta-tipo">
                                 <option value="Corrente">Conta Corrente (Taxa saque: R$ 2,50)</option>
                                 <option value="Poupanca">Conta Poupança (Isenta de taxa)</option>
                                 <option value="Empresarial">Conta Empresarial (Taxa saque: R$ 5,00)</option>
                             </select>
                         </label>
-                        <label>Depósito Inicial (R$)
+                        <label>
+                            Depósito Inicial (R$)
                             <input type="number" id="nova-conta-deposito" step="0.01" min="0" value="0.00">
                         </label>
                         <button type="submit" class="btn-primary">Criar Conta</button>
@@ -128,6 +159,25 @@
                             <button type="submit" class="btn-primary">Enviar Transferência</button>
                         </form>
                     </div>
+                </div>
+
+                <!-- Gerenciar Conta Ativa (PUT e DELETE /api/Contas/{id}) -->
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h3>Gerenciar Conta Selecionada</h3>
+                    <form id="form-editar-conta" class="form-stack">
+                        <label>
+                            Alterar Tipo da Conta
+                            <select id="editar-conta-tipo">
+                                <option value="Corrente">Conta Corrente (Taxa saque: R$ 2,50)</option>
+                                <option value="Poupanca">Conta Poupança (Isenta de taxa)</option>
+                                <option value="Empresarial">Conta Empresarial (Taxa saque: R$ 5,00)</option>
+                            </select>
+                        </label>
+                        <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+                            <button type="submit" class="btn-primary">Atualizar Tipo da Conta</button>
+                            <button type="button" id="btn-encerrar-conta" class="btn-warning">Encerrar Esta Conta</button>
+                        </div>
+                    </form>
                 </div>
 
                 <!-- Extrato -->

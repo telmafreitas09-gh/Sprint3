@@ -22,7 +22,9 @@ namespace Sprint3.Repositories
 
         public async Task<Cliente?> ObterPorIdAsync(int id)
         {
-            return await _context.Clientes.FindAsync(id);
+            return await _context.Clientes
+                .Include(c => c.Contas)
+                .FirstOrDefaultAsync(c => c.Id == id);
         }
 
         public async Task<Cliente?> ObterPorEmailAsync(string email)
