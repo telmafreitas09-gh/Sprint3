@@ -45,18 +45,88 @@ document.getElementById("tab-register").addEventListener("click", () => {
     document.getElementById("form-login").classList.add("hidden");
 });
 
+// ==========================================
+// VALIDAÇÕES DO FORMULÁRIO DE CADASTRO
+// ==========================================
+const campoNome = document.getElementById("reg-nome");
+const campoCpf = document.getElementById("reg-cpf");
+const campoEmail = document.getElementById("reg-email");
+const campoSenha = document.getElementById("reg-senha");
+
+// 1. Nome: aceita apenas letras
+["reg-nome", "perfil-nome"].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) {
+        el.addEventListener("input", function () {
+            const original = this.value;
+            const limpo = original.replace(/[^A-Za-zÀ-ÖØ-öø-ÿ\s]/g, "");
+            if (original !== limpo) {
+                alert("Digite apenas letras");
+                this.value = limpo;
+            }
+        });
+    }
+});
+
+// 2. CPF: aceita apenas números (até 11)
+if (campoCpf) {
+    campoCpf.addEventListener("input", function () {
+        const original = this.value;
+        const limpo = original.replace(/\D/g, "").slice(0, 11);
+        if (original !== limpo) {
+            alert("Digite apenas números");
+            this.value = limpo;
+        }
+    });
+
+    campoCpf.addEventListener("focus", function () {
+        if (campoNome.value.trim() === "") {
+            alert("Preencha o Nome antes de passar para o próximo campo.");
+            campoNome.focus();
+        }
+    });
+}
+
+// 3. Impede passar para E-mail ou Senha se Nome estiver vazio ou CPF não tiver 11 números
+[campoEmail, campoSenha].forEach((campo) => {
+    if (campo) {
+        campo.addEventListener("focus", function () {
+            if (campoNome.value.trim() === "") {
+                alert("Preencha o Nome antes de passar para o próximo campo.");
+                campoNome.focus();
+                return;
+            }
+            if (campoCpf.value.trim().length !== 11) {
+                alert("O CPF deve conter exatamente 11 números.");
+                campoCpf.focus();
+            }
+        });
+    }
+});
+
 // Registar Cliente (POST)
 document.getElementById("form-register").addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const nome = campoNome.value.trim();
+    const cpf = campoCpf.value.trim();
+    const email = campoEmail.value.trim();
+    const senha = campoSenha.value.trim();
+
+    if (!nome || !cpf || !email || !senha) {
+        alert("Não deixe nenhum campo em branco ou apenas com espaços.");
+        return;
+    }
+
+    if (cpf.length !== 11) {
+        alert("O CPF deve conter exatamente 11 números.");
+        return;
+    }
+
     try {
         await apiFetch("/Clientes/registrar", {
             method: "POST",
-            body: JSON.stringify({
-                nome: document.getElementById("reg-nome").value,
-                cpf: document.getElementById("reg-cpf").value,
-                email: document.getElementById("reg-email").value,
-                senha: document.getElementById("reg-senha").value
-            })
+            body: JSON.stringify({ nome, cpf, email, senha })
         });
         mostrarAviso("Cliente registado com sucesso! Já pode iniciar sessão.");
         document.getElementById("form-register").reset();
@@ -69,13 +139,19 @@ document.getElementById("form-register").addEventListener("submit", async (e) =>
 // Login (POST)
 document.getElementById("form-login").addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const email = document.getElementById("login-email").value.trim();
+    const senha = document.getElementById("login-senha").value.trim();
+
+    if (!email || !senha) {
+        alert("Não deixe nenhum campo em branco ou apenas com espaços.");
+        return;
+    }
+
     try {
         const auth = await apiFetch("/Clientes/login", {
             method: "POST",
-            body: JSON.stringify({
-                email: document.getElementById("login-email").value,
-                senha: document.getElementById("login-senha").value
-            })
+            body: JSON.stringify({ email, senha })
         });
         token = auth.token;
         cliente = auth.cliente;
@@ -115,13 +191,19 @@ document.getElementById("btn-fechar-perfil").addEventListener("click", () => {
 // Atualizar Dados do Cliente (PUT /api/Clientes)
 document.getElementById("form-atualizar-cliente").addEventListener("submit", async (e) => {
     e.preventDefault();
+
+    const nome = document.getElementById("perfil-nome").value.trim();
+    const email = document.getElementById("perfil-email").value.trim();
+
+    if (!nome || !email) {
+        alert("Não deixe nenhum campo em branco ou apenas com espaços.");
+        return;
+    }
+
     try {
         const atualizado = await apiFetch("/Clientes", {
             method: "PUT",
-            body: JSON.stringify({
-                nome: document.getElementById("perfil-nome").value,
-                email: document.getElementById("perfil-email").value
-            })
+            body: JSON.stringify({ nome, email })
         });
         cliente = atualizado;
         localStorage.setItem("nb_cliente", JSON.stringify(cliente));
@@ -145,7 +227,9 @@ document.getElementById("btn-excluir-cliente").addEventListener("click", async (
     }
 });
 
-// Dashboard e Contas
+// ==========================================
+// DASHBOARD E GESTÃO DE CONTAS
+// ==========================================
 async function iniciarDashboard() {
     document.getElementById("auth-section").classList.add("hidden");
     document.getElementById("dashboard-section").classList.remove("hidden");
@@ -159,7 +243,9 @@ async function carregarContas() {
     try {
         contas = await apiFetch("/Contas/minhas");
         const container = document.getElementById("lista-contas");
+        const selectConta = document.getElementById("editar-conta-tipo");
         container.innerHTML = "";
+        selectConta.innerHTML = "";
 
         if (contas.length === 0) {
             container.innerHTML = "<p style='color:#94a3b8'>Ainda não possui contas. Crie uma ao lado.</p>";
@@ -168,6 +254,7 @@ async function carregarContas() {
         }
 
         contas.forEach((c) => {
+            // Card na lista superior "As Minhas Contas"
             const div = document.createElement("div");
             div.className = `account-item ${c.id === contaSelecionadaId ? "selected" : ""}`;
             div.innerHTML = `
@@ -178,12 +265,18 @@ async function carregarContas() {
             `;
             div.onclick = () => selecionarConta(c.id);
             container.appendChild(div);
+
+            // Opção no seletor de conta para consulta e extrato
+            const option = document.createElement("option");
+            option.value = c.id;
+            option.textContent = `${c.numeroConta} (${c.tipoConta}) — Saldo: ${formatarMoeda(c.saldo)}`;
+            selectConta.appendChild(option);
         });
 
         const idParaSelecionar = contas.some((c) => c.id === contaSelecionadaId)
             ? contaSelecionadaId
             : contas[0].id;
-        selecionarConta(idParaSelecionar);
+        await selecionarConta(idParaSelecionar);
     } catch (err) {
         mostrarAviso(err.message, "error");
     }
@@ -203,7 +296,7 @@ async function selecionarConta(id) {
     document.getElementById("conta-ativa-numero").textContent = `Conta ${conta.numeroConta}`;
     document.getElementById("conta-ativa-taxa").textContent = `Taxa de saque: ${formatarMoeda(conta.taxaSaque)}`;
     document.getElementById("conta-ativa-saldo").textContent = formatarMoeda(conta.saldo);
-    document.getElementById("editar-conta-tipo").value = conta.tipoConta;
+    document.getElementById("editar-conta-tipo").value = conta.id;
 
     await carregarExtrato();
 }
@@ -228,22 +321,15 @@ document.getElementById("form-nova-conta").addEventListener("submit", async (e) 
     }
 });
 
-// Atualizar Tipo da Conta (PUT /api/Contas/{id})
+// Carregar Conta e Extrato Selecionados no Dropdown
 document.getElementById("form-editar-conta").addEventListener("submit", async (e) => {
     e.preventDefault();
-    if (!contaSelecionadaId) return;
-    try {
-        await apiFetch(`/Contas/${contaSelecionadaId}`, {
-            method: "PUT",
-            body: JSON.stringify({
-                tipoConta: document.getElementById("editar-conta-tipo").value
-            })
-        });
-        mostrarAviso("Tipo de conta atualizado com sucesso!");
-        await carregarContas();
-    } catch (err) {
-        mostrarAviso(err.message, "error");
-    }
+    const idEscolhido = parseInt(document.getElementById("editar-conta-tipo").value, 10);
+    if (!idEscolhido) return;
+
+    await selecionarConta(idEscolhido);
+    mostrarAviso("Dados da conta e extrato atualizados!");
+    document.getElementById("tabela-extrato").scrollIntoView({ behavior: "smooth", block: "center" });
 });
 
 // Encerrar Conta (DELETE /api/Contas/{id})
@@ -301,12 +387,18 @@ document.getElementById("form-saque").addEventListener("submit", async (e) => {
 // Transferir (POST /api/Operacoes/transferir)
 document.getElementById("form-transferencia").addEventListener("submit", async (e) => {
     e.preventDefault();
+    const numeroContaDestino = document.getElementById("destino-numero").value.trim();
+    if (!numeroContaDestino) {
+        alert("Informe o número da conta de destino.");
+        return;
+    }
+
     try {
         await apiFetch("/Operacoes/transferir", {
             method: "POST",
             body: JSON.stringify({
                 contaOrigemId: contaSelecionadaId,
-                numeroContaDestino: document.getElementById("destino-numero").value,
+                numeroContaDestino,
                 valor: parseFloat(document.getElementById("valor-transferencia").value)
             })
         });

@@ -29,6 +29,13 @@ namespace Sprint3.Services
             if (!tiposValidos.Contains(request.TipoConta, StringComparer.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Tipo de conta inválido. Use: Corrente, Poupanca ou Empresarial.");
 
+            var tipoFormatado = FormatarTipoConta(request.TipoConta);
+
+            // Impede abrir mais de uma conta do mesmo tipo para o mesmo cliente
+            var contasExistentes = await _contaRepo.ObterPorClienteAsync(clienteId);
+            if (contasExistentes.Any(c => c.TipoConta.Equals(tipoFormatado, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException($"Você já possui uma conta do tipo {tipoFormatado}.");
+
             decimal taxa = ObterTaxaPorTipo(request.TipoConta);
 
             string numeroGerado;
@@ -40,7 +47,7 @@ namespace Sprint3.Services
             var novaConta = new Conta
             {
                 NumeroConta = numeroGerado,
-                TipoConta = FormatarTipoConta(request.TipoConta),
+                TipoConta = tipoFormatado,
                 Saldo = request.DepositoInicial > 0 ? request.DepositoInicial : 0.00m,
                 TaxaSaque = taxa,
                 ClienteId = cliente.Id
@@ -81,7 +88,14 @@ namespace Sprint3.Services
             if (!tiposValidos.Contains(request.TipoConta, StringComparer.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Tipo de conta inválido. Use: Corrente, Poupanca ou Empresarial.");
 
-            conta.TipoConta = FormatarTipoConta(request.TipoConta);
+            var tipoFormatado = FormatarTipoConta(request.TipoConta);
+
+            // Impede alterar o tipo da conta se o cliente já possuir outra conta desse mesmo tipo
+            var contasExistentes = await _contaRepo.ObterPorClienteAsync(clienteId);
+            if (contasExistentes.Any(c => c.Id != contaId && c.TipoConta.Equals(tipoFormatado, StringComparison.OrdinalIgnoreCase)))
+                throw new InvalidOperationException($"Você já possui outra conta do tipo {tipoFormatado}.");
+
+            conta.TipoConta = tipoFormatado;
             conta.TaxaSaque = ObterTaxaPorTipo(request.TipoConta);
 
             await _contaRepo.AtualizarAsync(conta);
