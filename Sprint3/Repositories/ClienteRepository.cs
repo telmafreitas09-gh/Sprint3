@@ -32,7 +32,7 @@ namespace Sprint3.Repositories
             return await _context.Clientes
                 .FirstOrDefaultAsync(c => c.Email == email);
         }
-
+        
         public async Task<bool> CpfExisteAsync(string cpf)
         {
             return await _context.Clientes

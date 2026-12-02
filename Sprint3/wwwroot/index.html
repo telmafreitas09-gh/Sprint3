@@ -1,16 +1,16 @@
 ﻿<!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NovaBank • Internet Banking</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Bank • Internet Banking</title>
+    <link rel="stylesheet" href="style.css" />
 </head>
 <body>
     <header class="topbar">
         <div class="brand">
-            <span class="logo-badge">NB</span>
-            <h1>NovaBank <span>Digital</span></h1>
+            <span class="logo-badge">BK</span>
+            <h1>Bank <span>Digital</span></h1>
         </div>
         <div id="user-header" class="user-header hidden">
             <span id="welcome-text"></span>
@@ -20,7 +20,7 @@
     </header>
 
     <main class="container">
-        <!-- ECRÃ DE AUTENTICAÇÃO -->
+        <!-- TELA DE AUTENTICAÇÃO -->
         <section id="auth-section" class="auth-wrapper">
             <div class="card auth-card">
                 <div class="tabs">
@@ -30,38 +30,32 @@
 
                 <!-- Formulário de Login -->
                 <form id="form-login" class="form-stack">
-                    <h2>Aceder à sua conta</h2>
-                    <label>
-                        E-mail
-                        <input type="email" id="login-email" placeholder="cliente@email.com" required>
+                    <h2>Acessar sua conta</h2>
+                    <label>E-mail
+                        <input type="email" id="login-email" placeholder="cliente@email.com" required="required" />
                     </label>
-                    <label>
-                        Palavra-passe
-                        <input type="password" id="login-senha" placeholder="••••••" required>
+                    <label>Senha
+                        <input type="password" id="login-senha" placeholder="••••••" required="required" />
                     </label>
                     <button type="submit" class="btn-primary">Entrar</button>
                 </form>
 
-                <!-- Formulário de Registo -->
+                <!-- Formulário de Cadastro -->
                 <form id="form-register" class="form-stack hidden">
                     <h2>Criar perfil de cliente</h2>
-                    <label>
-                        Nome Completo
-                        <input type="text" id="reg-nome" placeholder="Ex: João Silva" required>
+                    <label>Nome Completo
+                        <input type="text" id="reg-nome" placeholder="Ex: João Silva" required="required" />
                     </label>
-                    <label>
-                        CPF
-                        <input type="text" id="reg-cpf" placeholder="000.000.000-00" required>
+                    <label>CPF
+                        <input type="text" id="reg-cpf" placeholder="000.000.000-00" required="required" />
                     </label>
-                    <label>
-                        E-mail
-                        <input type="email" id="reg-email" placeholder="cliente@email.com" required>
+                    <label>E-mail
+                        <input type="email" id="reg-email" placeholder="cliente@email.com" required="required" />
                     </label>
-                    <label>
-                        Palavra-passe (mín. 6 caracteres)
-                        <input type="password" id="reg-senha" minlength="6" placeholder="••••••" required>
+                    <label>Senha (mín. 6 caracteres)
+                        <input type="password" id="reg-senha" minlength="6" placeholder="••••••" required="required" />
                     </label>
-                    <button type="submit" class="btn-primary">Registar Cliente</button>
+                    <button type="submit" class="btn-primary">Cadastrar Cliente</button>
                 </form>
             </div>
         </section>
@@ -75,13 +69,11 @@
                     <button type="button" id="btn-fechar-perfil" class="btn-outline">Fechar</button>
                 </div>
                 <form id="form-atualizar-cliente" class="form-stack">
-                    <label>
-                        Nome Completo
-                        <input type="text" id="perfil-nome" minlength="3" required>
+                    <label>Nome Completo
+                        <input type="text" id="perfil-nome" minlength="3" required="required" />
                     </label>
-                    <label>
-                        E-mail
-                        <input type="email" id="perfil-email" required>
+                    <label>E-mail
+                        <input type="email" id="perfil-email" required="required" />
                     </label>
                     <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
                         <button type="submit" class="btn-primary">Salvar Alterações</button>
@@ -100,17 +92,15 @@
                 <div class="card">
                     <h3>Nova Conta Bancária</h3>
                     <form id="form-nova-conta" class="form-stack">
-                        <label>
-                            Tipo de Conta
+                        <label>Tipo de Conta
                             <select id="nova-conta-tipo">
                                 <option value="Corrente">Conta Corrente (Taxa saque: R$ 2,50)</option>
                                 <option value="Poupanca">Conta Poupança (Isenta de taxa)</option>
                                 <option value="Empresarial">Conta Empresarial (Taxa saque: R$ 5,00)</option>
                             </select>
                         </label>
-                        <label>
-                            Depósito Inicial (R$)
-                            <input type="number" id="nova-conta-deposito" step="0.01" min="0" value="0.00">
+                        <label>Depósito Inicial (R$)
+                            <input type="number" id="nova-conta-deposito" step="0.01" min="0" value="0.00" />
                         </label>
                         <button type="submit" class="btn-primary">Criar Conta</button>
                     </form>
@@ -136,16 +126,16 @@
                     <div class="card">
                         <h4>Depositar</h4>
                         <form id="form-deposito" class="form-stack">
-                            <input type="number" id="valor-deposito" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <input type="number" id="valor-deposito" step="0.01" min="0.01" placeholder="Valor (R$)" required="required" />
                             <button type="submit" class="btn-success">Confirmar Depósito</button>
                         </form>
                     </div>
 
-                    <!-- Levantamento / Saque -->
+                    <!-- Saque -->
                     <div class="card">
                         <h4>Sacar</h4>
                         <form id="form-saque" class="form-stack">
-                            <input type="number" id="valor-saque" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <input type="number" id="valor-saque" step="0.01" min="0.01" placeholder="Valor (R$)" required="required" />
                             <button type="submit" class="btn-warning">Confirmar Saque</button>
                         </form>
                     </div>
@@ -154,8 +144,8 @@
                     <div class="card">
                         <h4>Transferir</h4>
                         <form id="form-transferencia" class="form-stack">
-                            <input type="text" id="destino-numero" placeholder="Nº Conta Destino (ex: 12345-6)" required>
-                            <input type="number" id="valor-transferencia" step="0.01" min="0.01" placeholder="Valor (R$)" required>
+                            <input type="text" id="destino-numero" placeholder="Nº Conta Destino (ex: 12345-6)" required="required" />
+                            <input type="number" id="valor-transferencia" step="0.01" min="0.01" placeholder="Valor (R$)" required="required" />
                             <button type="submit" class="btn-primary">Enviar Transferência</button>
                         </form>
                     </div>
@@ -165,8 +155,7 @@
                 <div class="card" style="margin-top: 1.5rem;">
                     <h3>Gerenciar Conta Selecionada</h3>
                     <form id="form-editar-conta" class="form-stack">
-                        <label>
-                            Alterar Tipo da Conta
+                        <label>Alterar Tipo da Conta
                             <select id="editar-conta-tipo">
                                 <option value="Corrente">Conta Corrente (Taxa saque: R$ 2,50)</option>
                                 <option value="Poupanca">Conta Poupança (Isenta de taxa)</option>
