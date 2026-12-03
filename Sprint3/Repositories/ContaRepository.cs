@@ -13,6 +13,14 @@ namespace Sprint3.Repositories
             _context = context;
         }
 
+        public async Task<IEnumerable<Conta>> ObterTodasAsync()
+        {
+            return await _context.Contas
+                .Include(c => c.Cliente)
+                .AsNoTracking()
+                .ToListAsync();
+        }
+
         public async Task<IEnumerable<Conta>> ObterPorClienteAsync(int clienteId)
         {
             return await _context.Contas

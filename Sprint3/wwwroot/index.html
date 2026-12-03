@@ -14,6 +14,7 @@
         </div>
         <div id="user-header" class="user-header hidden">
             <span id="welcome-text"></span>
+            <button type="button" id="btn-toggle-admin" class="btn-outline hidden">Painel Admin</button>
             <button type="button" id="btn-toggle-perfil" class="btn-outline">Meu Perfil</button>
             <button type="button" id="btn-logout" class="btn-outline">Sair</button>
         </div>
@@ -44,6 +45,15 @@
                     </label>
 
                     <button type="submit" class="btn-primary">Entrar na Conta</button>
+                    <button type="button" id="btn-login-admin" class="btn-outline" style="width: 100%; border-color: #38bdf8; color: #38bdf8;">
+                        Acesso Administrador
+                    </button>
+
+                    <div style="margin-top: 0.75rem; padding: 0.75rem; border-radius: 8px; background: rgba(56, 189, 248, 0.08); border: 1px dashed rgba(56, 189, 248, 0.4); font-size: 0.85rem; color: #cbd5e1; text-align: center;">
+                        <strong style="color: #38bdf8; display: block; margin-bottom: 0.25rem;">Credenciais de Teste (Admin)</strong>
+                        E-mail: <code>admin@gmail.com</code><br />
+                        Senha: <code>123456</code>
+                    </div>
                 </form>
 
                 <!-- Formulário de Registo de Cliente -->
@@ -77,6 +87,34 @@
 
     <!-- SECÇÃO DO DASHBOARD BANCÁRIO -->
     <main id="dashboard-section" class="container hidden">
+        <!-- Painel Administrativo (Visível apenas para Perfil === "Admin") -->
+        <section id="painel-admin" class="card hidden" style="margin-bottom: 1.5rem; border: 1px solid #38bdf8;">
+            <div class="extrato-header">
+                <div>
+                    <span class="badge" style="margin-bottom: 0.35rem; display: inline-block;">Acesso Restrito • Administrador</span>
+                    <h3>Visão Geral — Todas as Contas do Sistema</h3>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button type="button" id="btn-atualizar-admin" class="btn-outline">Atualizar Lista</button>
+                    <button type="button" id="btn-fechar-admin" class="btn-outline">Fechar</button>
+                </div>
+            </div>
+            <div style="overflow-x: auto; margin-top: 1rem;">
+                <table class="extrato-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Nº da Conta</th>
+                            <th>Tipo</th>
+                            <th>Titular</th>
+                            <th>Saldo Atual</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-todas-contas"></tbody>
+                </table>
+            </div>
+        </section>
+
         <!-- Painel de Dados Cadastrais do Cliente (PUT / DELETE) -->
         <section id="painel-perfil" class="card hidden" style="margin-bottom: 1.5rem;">
             <div class="extrato-header">
@@ -209,6 +247,6 @@
         </div>
     </main>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=4"></script>
 </body>
 </html>

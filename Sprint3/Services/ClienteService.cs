@@ -43,7 +43,8 @@ namespace Sprint3.Services
                 Id = cliente.Id,
                 Nome = cliente.Nome,
                 Cpf = cliente.Cpf,
-                Email = cliente.Email
+                Email = cliente.Email,
+                Perfil = cliente.Perfil
             };
         }
 
@@ -64,7 +65,8 @@ namespace Sprint3.Services
                     Id = cliente.Id,
                     Nome = cliente.Nome,
                     Cpf = cliente.Cpf,
-                    Email = cliente.Email
+                    Email = cliente.Email,
+                    Perfil = cliente.Perfil
                 }
             };
         }
@@ -90,7 +92,8 @@ namespace Sprint3.Services
                 Id = cliente.Id,
                 Nome = cliente.Nome,
                 Cpf = cliente.Cpf,
-                Email = cliente.Email
+                Email = cliente.Email,
+                Perfil = cliente.Perfil
             };
         }
 

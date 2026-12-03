@@ -24,7 +24,8 @@ namespace Sprint3.Services
             {
                 new Claim(ClaimTypes.NameIdentifier, cliente.Id.ToString()),
                 new Claim(ClaimTypes.Name, cliente.Nome),
-                new Claim(ClaimTypes.Email, cliente.Email)
+                new Claim(ClaimTypes.Email, cliente.Email),
+                new Claim(ClaimTypes.Role, cliente.Perfil)
             };
 
             var credenciais = new SigningCredentials(

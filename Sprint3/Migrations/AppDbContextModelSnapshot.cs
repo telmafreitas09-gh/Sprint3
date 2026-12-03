@@ -44,6 +44,11 @@ namespace Sprint3.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("varchar(100)");
 
+                    b.Property<string>("Perfil")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)");
+
                     b.Property<string>("Senha")
                         .IsRequired()
                         .HasColumnType("longtext");

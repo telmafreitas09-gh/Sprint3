@@ -24,6 +24,10 @@ namespace Sprint3.Models
         [JsonIgnore]
         public string Senha { get; set; } = string.Empty;
 
+        [Required]
+        [MaxLength(20)]
+        public string Perfil { get; set; } = "Cliente";
+
         [JsonIgnore]
         public ICollection<Conta> Contas { get; set; } = new List<Conta>();
     }

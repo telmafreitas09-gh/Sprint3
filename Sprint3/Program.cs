@@ -1,9 +1,11 @@
+using System.Security.Cryptography;
 using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 using Sprint3.Data;
+using Sprint3.Models;
 using Sprint3.Repositories;
 using Sprint3.Services;
 
@@ -80,5 +82,34 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// Garante automaticamente o usuário Administrador no banco ao iniciar a aplicação
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    var adminExistente = db.Clientes.FirstOrDefault(c => c.Email == "admin@gmail.com");
+
+    var hashBytes = SHA256.HashData(Encoding.UTF8.GetBytes("123456"));
+    var senhaHash = Convert.ToHexString(hashBytes);
+
+    if (adminExistente == null)
+    {
+        db.Clientes.Add(new Cliente
+        {
+            Nome = "Administrador",
+            Cpf = "00000000000",
+            Email = "admin@gmail.com",
+            Senha = senhaHash,
+            Perfil = "Admin"
+        });
+    }
+    else
+    {
+        adminExistente.Senha = senhaHash;
+        adminExistente.Perfil = "Admin";
+    }
+
+    db.SaveChanges();
+}
 
 app.Run();

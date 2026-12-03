@@ -69,6 +69,12 @@ namespace Sprint3.Services
             return MapearResponse(novaConta, cliente.Nome);
         }
 
+        public async Task<IEnumerable<ContaResponse>> ListarTodasContasAsync()
+        {
+            var contas = await _contaRepo.ObterTodasAsync();
+            return contas.Select(c => MapearResponse(c, c.Cliente?.Nome ?? string.Empty));
+        }
+
         public async Task<IEnumerable<ContaResponse>> ListarContasDoClienteAsync(int clienteId)
         {
             var contas = await _contaRepo.ObterPorClienteAsync(clienteId);

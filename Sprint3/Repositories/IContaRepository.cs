@@ -4,6 +4,7 @@ namespace Sprint3.Repositories
 {
     public interface IContaRepository
     {
+        Task<IEnumerable<Conta>> ObterTodasAsync();
         Task<IEnumerable<Conta>> ObterPorClienteAsync(int clienteId);
         Task<Conta?> ObterPorIdAsync(int id);
         Task<Conta?> ObterPorNumeroAsync(string numeroConta);

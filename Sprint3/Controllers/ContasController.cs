@@ -35,6 +35,14 @@ namespace Sprint3.Controllers
             }
         }
 
+        [HttpGet("todas")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> ListarTodasContas()
+        {
+            var contas = await _contaService.ListarTodasContasAsync();
+            return Ok(contas);
+        }
+
         [HttpGet("minhas")]
         public async Task<IActionResult> ListarMinhasContas()
         {
