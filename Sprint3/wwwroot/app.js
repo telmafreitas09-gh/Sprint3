@@ -1,6 +1,6 @@
 ﻿const API_URL = "/api";
-let token = localStorage.getItem("nb_token") || "";
-let cliente = JSON.parse(localStorage.getItem("nb_cliente") || "null");
+let token = sessionStorage.getItem("nb_token") || "";
+let cliente = JSON.parse(sessionStorage.getItem("nb_cliente") || "null");
 let contas = [];
 let contaSelecionadaId = null;
 
@@ -51,15 +51,24 @@ async function realizarLogin(modoAdmin = false) {
             body: JSON.stringify({ email, senha })
         });
 
-        if (modoAdmin && auth.cliente?.perfil !== "Admin") {
+        const isAdmin = auth.cliente?.perfil === "Admin";
+
+        // 1. Clicou em "Acesso Administrador", mas a conta não é Admin
+        if (modoAdmin && !isAdmin) {
             alert("Acesso negado: esta conta não possui perfil de Administrador.");
+            return;
+        }
+
+        // 2. Clicou em "Entrar na Conta" (acesso de cliente), mas a conta é Admin
+        if (!modoAdmin && isAdmin) {
+            alert("Contas de Administrador devem acessar exclusivamente pelo botão 'Acesso Administrador'.");
             return;
         }
 
         token = auth.token;
         cliente = auth.cliente;
-        localStorage.setItem("nb_token", token);
-        localStorage.setItem("nb_cliente", JSON.stringify(cliente));
+        sessionStorage.setItem("nb_token", token);
+        sessionStorage.setItem("nb_cliente", JSON.stringify(cliente));
 
         await iniciarDashboard(modoAdmin);
     } catch (err) {
@@ -237,7 +246,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: JSON.stringify({ nome, email })
             });
             cliente = atualizado;
-            localStorage.setItem("nb_cliente", JSON.stringify(cliente));
+            sessionStorage.setItem("nb_cliente", JSON.stringify(cliente));
             atualizarCabecalhoUsuario();
             document.getElementById("painel-perfil").classList.add("hidden");
             mostrarAviso("Dados cadastrais atualizados com sucesso!");
@@ -387,7 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Inicialização automática caso já exista sessão
     if (token && cliente) {
-        iniciarDashboard(false);
+        iniciarDashboard(cliente?.perfil === "Admin");
     }
 });
 
@@ -398,14 +407,16 @@ function encerrarSessao() {
     token = "";
     cliente = null;
     contaSelecionadaId = null;
-    localStorage.removeItem("nb_token");
-    localStorage.removeItem("nb_cliente");
+    sessionStorage.removeItem("nb_token");
+    sessionStorage.removeItem("nb_cliente");
     document.getElementById("auth-section").classList.remove("hidden");
     document.getElementById("dashboard-section").classList.add("hidden");
     document.getElementById("user-header").classList.add("hidden");
     document.getElementById("painel-perfil").classList.add("hidden");
     document.getElementById("painel-admin").classList.add("hidden");
     document.getElementById("btn-toggle-admin").classList.add("hidden");
+    const areaContas = document.getElementById("area-contas-cliente");
+    if (areaContas) areaContas.classList.remove("hidden");
 }
 
 async function carregarTodasContasAdmin() {
@@ -456,11 +467,18 @@ async function iniciarDashboard(abrirPainelAdminAutomatico = false) {
     document.getElementById("dashboard-section").classList.remove("hidden");
     document.getElementById("user-header").classList.remove("hidden");
     atualizarCabecalhoUsuario();
-    await carregarContas();
 
-    if (abrirPainelAdminAutomatico && cliente?.perfil === "Admin") {
+    const isAdmin = cliente?.perfil === "Admin";
+    const areaContas = document.getElementById("area-contas-cliente");
+
+    if (isAdmin) {
+        if (areaContas) areaContas.classList.add("hidden");
+        document.getElementById("painel-operacoes").classList.add("hidden");
         document.getElementById("painel-admin").classList.remove("hidden");
         await carregarTodasContasAdmin();
+    } else {
+        if (areaContas) areaContas.classList.remove("hidden");
+        await carregarContas();
     }
 }
 
